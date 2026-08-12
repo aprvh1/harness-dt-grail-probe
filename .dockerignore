@@ -1,0 +1,11 @@
+# Keep secrets and cruft out of the Docker build context
+.env
+*.crt
+*.pem
+*.key
+.git
+.gitignore
+*.md
+scripts/
+probe
+.DS_Store

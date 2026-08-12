@@ -1,0 +1,15 @@
+# Secrets: never commit
+# (.env holds a live token; *.crt is the corporate CA)
+.env
+*.crt
+*.pem
+*.key
+
+# Go build artifacts
+probe
+*.exe
+*.test
+*.out
+
+# OS / editor cruft
+.DS_Store
