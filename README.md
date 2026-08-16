@@ -5,8 +5,11 @@ A lightweight, containerized Go probe that queries **Dynatrace Grail** via DQL
 evaluation by [Harness Chaos Engineering](https://developer.harness.io/docs/chaos-engineering/)
 command probes.
 
-Logs go to `stderr`; only the resolved scalar is written to `stdout` (no trailing
-newline). A non-zero exit code signals failure so the chaos probe fails loudly.
+On success the probe emits **only** the resolved scalar (no trailing newline, nothing
+on `stderr`) — Harness cmdProbe reads the container's combined stdout+stderr, so any
+diagnostic line would poison the value its comparator parses. Set `PROBE_DEBUG=1` to
+also log the query and result to `stderr` for local debugging. Errors always go to
+`stderr` with a non-zero exit code so the chaos probe fails loudly.
 
 ## Environment variables
 
@@ -21,6 +24,7 @@ newline). A non-zero exit code signals failure so the chaos probe fails loudly.
 | `CUSTOM_DQL` | Conditional | — | Raw DQL string; required when `CHECK_TYPE=CUSTOM_DQL` |
 | `TIMEFRAME_LOOKBACK` | No | `10m` | Lookback window, e.g. `5m`, `15m`, `1h` |
 | `REQUEST_TIMEOUT_MS` | No | `10000` | Grail synchronous query timeout, in milliseconds |
+| `PROBE_DEBUG` | No | _(off)_ | Any non-empty value logs `[INFO]` query/result to `stderr`; leave unset for Harness so only the scalar is captured |
 
 Metric check types always aggregate with `avg` — the only aggregation Grail
 supports for these selectors. `RESPONSE_TIME` is additionally converted from
@@ -65,7 +69,7 @@ Offline query-shape and scalar-extraction tests (no network) run in a Go
 container, since Go isn't required on the host:
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app golang:1.22-alpine \
+docker run --rm -v "$PWD":/app -w /app golang:1.25-alpine \
   sh -c 'gofmt -l . && go vet ./... && go test ./...'
 ```
 
